@@ -1,0 +1,60 @@
+#include <DHT.h>
+
+#define DHTPIN 2
+#define DHTTYPE DHT11
+#define GAS_SENSOR A0
+#define RELAY 7
+
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup()
+{
+  Serial.begin(9600);
+  pinMode(RELAY, OUTPUT);
+
+  digitalWrite(RELAY, HIGH);   // fan OFF (relay active LOW)
+  dht.begin();
+}
+
+void loop()
+{
+  float temp = dht.readTemperature();
+  float hum = dht.readHumidity();
+  int gasValue = analogRead(GAS_SENSOR);
+
+  // check sensor error
+  if (isnan(temp) || isnan(hum))
+  {
+    Serial.println("DHT sensor error!");
+    delay(2000);
+    return;
+  }
+
+  Serial.println("------ Environment Status ------");
+
+  Serial.print("Temperature: ");
+  Serial.print(temp);
+  Serial.println(" C");
+
+  Serial.print("Humidity: ");
+  Serial.print(hum);
+  Serial.println(" %");
+
+  Serial.print("Gas Level: ");
+  Serial.println(gasValue);
+
+  // ventilation condition
+  if (temp > 47 || gasValue > 450)
+  {
+    digitalWrite(RELAY,LOW);   // fan ON
+    Serial.println("Fan Status: ON (Danger)");
+  }
+  else
+  {
+    digitalWrite(RELAY, HIGH );  // fan OFF
+    Serial.println("Fan Status: OFF (Normal)");
+  }
+
+  Serial.println("-------------------------------");
+  delay(2000);
+}
